@@ -814,7 +814,8 @@ def select_edges_adjacent_to_nodes(nodes, by_col='name', keep_select_nodes=True,
     suid = networks.get_network_suid(title=network, base_url=base_url)
     clear_selection(type='both', network=suid, base_url=base_url)
     select_nodes(nodes, by_col=by_col, preserve_current_selection=True, network=network, base_url=base_url)
-    res = commands.commands_post(f'network select adjacentEdges="true" nodeList="selected" network="{suid}"')
+    res = commands.commands_post(f'network select adjacentEdges="true" nodeList="selected" network="{suid}"',
+                                 base_url=base_url)
     if not keep_select_nodes:
         clear_selection(type='nodes', network=suid, base_url=base_url)
     return res
