@@ -21,6 +21,7 @@ Release notes
 * Adjusted source to comply with latest Pandas deprecations (e.g., Inplace parameter is being depreciated)
 * Adjusted to work with Cytoscape 3.11.0
 * Checked out on Python 3.15
+* Fixed missing base_url= parameters in filters.py, layouts.py, network_selection.py, networks.py and style_defaults.py. Added test_base_url.py tests.
 
 
 API Changes
