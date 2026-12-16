@@ -13,12 +13,13 @@ Bioconductor available to R programmers.
 
 The themes for this release are:
 
-*
+* Maintenance and bug fixes
 
 Release notes
 ~~~~~~~~~~~~~
 
-*
+* Adjusted source to comply with latest Pandas deprecations (e.g., Inplace parameter is being depreciated)
+* Adjusted to work with Cytoscape 3.11.0
 
 
 API Changes

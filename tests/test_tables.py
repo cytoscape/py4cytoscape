@@ -204,8 +204,10 @@ class TablesTests(unittest.TestCase):
 
             # Make sure we get exactly the expected number of values in the new column
             table = get_table_columns(table=table_name, columns=['name', new_column_name])
-            table.dropna(inplace=True)
-            table.set_index('name', inplace=True)
+# deprecated                    table.dropna(inplace=True)
+            table = table.dropna()
+# deprecated                    table.set_index('name', inplace=True)
+            table = table.set_index('name')
             self.assertEqual(len(table.index), len(key_values))
 
             # Make sure the new column values are as expected

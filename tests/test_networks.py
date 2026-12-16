@@ -800,7 +800,8 @@ class NetworkTests(unittest.TestCase):
             self.assertSetEqual(set(df_table), table_columns)
             df_table = df_table.set_index('name')
             df_expected = df.DataFrame(data=expected_table, columns=expected_table.keys())
-            df_expected.set_index(key_name, inplace=True)
+# deprecated            df_expected.set_index(key_name, inplace=True)
+            df_expected = df_expected.set_index(key_name)
             self.assertEqual(len(df_table.index), len(df_expected.index))  # must have the same number of entries
             for key in df_expected.index:  # Verify that all expected values are in data table, not necessarily vice versa
                 actual_row = df_table.loc[key]
@@ -1017,7 +1018,8 @@ class NetworkTests(unittest.TestCase):
 
         cyedge_table = tables.get_table_columns('edge')
         cynode_table = tables.get_table_columns('node')
-        cynode_table.set_index('name', inplace=True) # Index by 'name' instead of SUID ... drop 'name' from attributes
+# deprecated        cynode_table.set_index('name', inplace=True) # Index by 'name' instead of SUID ... drop 'name' from attributes
+        cynode_table = cynode_table.set_index('name') # Index by 'name' instead of SUID ... drop 'name' from attributes
 
         # Verify that the networkx returns the right number of rows and columns
         netx = create_networkx_from_network()
@@ -1045,18 +1047,24 @@ class NetworkTests(unittest.TestCase):
         # Initialization
         load_test_session()
         cyedge_table = tables.get_table_columns('edge')
-        cyedge_table.set_index('name', inplace=True) # Index by 'name' instead of SUID ... drop 'name' from attributes
-        cyedge_table.sort_index(inplace=True)
+# deprecated        cyedge_table.set_index('name', inplace=True) # Index by 'name' instead of SUID ... drop 'name' from attributes
+        cyedge_table = cyedge_table.set_index('name') # Index by 'name' instead of SUID ... drop 'name' from attributes
+# deprecated        cyedge_table.sort_index(inplace=True)
+        cyedge_table = cyedge_table.sort_index()
         cynode_table = tables.get_table_columns('node')
-        cynode_table.set_index('name', inplace=True) # Index by 'name' instead of SUID ... drop 'name' from attributes
-        cynode_table.sort_index(inplace=True)
+# deprecated        cynode_table.set_index('name', inplace=True) # Index by 'name' instead of SUID ... drop 'name' from attributes
+        cynode_table = cynode_table.set_index('name') # Index by 'name' instead of SUID ... drop 'name' from attributes
+# deprecated        cynode_table.sort_index(inplace=True)
+        cynode_table = cynode_table.sort_index()
 
         def compare_table(orig_table, table_name, network):
             # Compare nodes in new Cytoscape network created from NetworkX to those in the original Cytoscape network
             # Start by lining up the dataframe rows for each
             netx_table = tables.get_table_columns(table_name, network=network)
-            netx_table.set_index('name', inplace=True)  # Index by 'name' to match up with orig_table
-            netx_table.sort_index(inplace=True)
+# deprecated            netx_table.set_index('name', inplace=True)  # Index by 'name' to match up with orig_table
+            netx_table = netx_table.set_index('name')  # Index by 'name' to match up with orig_table
+# deprecated            netx_table.sort_index(inplace=True)
+            netx_table = netx_table.sort_index()
 
             # Verify that the new network has at least the columns of the original. There may be a few more if they were
             # created for reference.

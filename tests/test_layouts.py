@@ -134,11 +134,11 @@ class LayoutsTests(unittest.TestCase):
         required_layouts = {'Attribute Circle Layout': 'attribute-circle', 'Stacked Node Layout': 'stacked-node-layout',
                             'Degree Sorted Circle Layout': 'degree-circle', 'Circular Layout': 'circular',
                             'Group Attributes Layout': 'attributes-layout',
-                            'Edge-weighted Spring Embedded Layout': 'kamada-kawai',
+                            'Edge-Weighted Spring Embedded Layout': 'kamada-kawai',
                             'Prefuse Force Directed Layout': 'force-directed',
                             'Compound Spring Embedder (CoSE)': 'cose', 'Grid Layout': 'grid',
                             'Hierarchical Layout': 'hierarchical',
-                            'Edge-weighted Force directed (BioLayout)': 'fruchterman-rheingold',
+                            'Edge-Weighted Force Directed (BioLayout)': 'fruchterman-rheingold',
                             'Inverted Self-Organizing Map Layout': 'isom'}
         required_keys = set(required_layouts.keys())
 
