@@ -30,6 +30,8 @@ import re
 import unittest
 from unittest.mock import patch
 
+from test_utils import *
+
 import py4cytoscape as p4c
 from py4cytoscape import commands
 
@@ -118,6 +120,7 @@ class BaseUrlTests(unittest.TestCase):
         self.assertTrue(urls, 'No Cytoscape call was made')
         self.assertEqual([url for url in urls if not url.startswith(BASE_URL)], [])
 
+    @print_entry_exit
     def test_create_column_filter(self):
         for table in ['nodes', 'edges']:
             for hide in [False, True]:
@@ -128,21 +131,27 @@ class BaseUrlTests(unittest.TestCase):
                         self.check_base_url(p4c.create_column_filter, 'test', 'score', [0, 1], 'BETWEEN',
                                             type=table, hide=hide, network=99)
 
+    @print_entry_exit
     def test_select_edges_adjacent_to_nodes(self):
         self.check_base_url(p4c.select_edges_adjacent_to_nodes, [1], by_col='SUID', network=99)
 
+    @print_entry_exit
     def test_layout_copycat(self):
         self.check_base_url(p4c.layout_copycat, 99, 99)
 
+    @print_entry_exit
     def test_set_layout_properties(self):
         self.check_base_url(p4c.set_layout_properties, 'grid', {'nodeSpacing': 2})
 
+    @print_entry_exit
     def test_export_network(self):
         self.check_base_url(p4c.export_network, network=99)
 
+    @print_entry_exit
     def test_get_edge_selection_color_default(self):
         self.check_base_url(p4c.get_edge_selection_color_default)
 
+    @print_entry_exit
     def test_all_calls_pass_base_url(self):
         # Look through the source for any function that has a base_url but calls another function without it
         package_dir = os.path.dirname(p4c.__file__)

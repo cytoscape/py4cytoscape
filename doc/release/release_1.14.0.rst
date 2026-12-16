@@ -20,6 +20,7 @@ Release notes
 
 * Adjusted source to comply with latest Pandas deprecations (e.g., Inplace parameter is being depreciated)
 * Adjusted to work with Cytoscape 3.11.0
+* Checked out on Python 3.15
 
 
 API Changes
