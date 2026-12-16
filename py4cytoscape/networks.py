@@ -332,7 +332,7 @@ def export_network(filename=None, type='SIF', network=None, base_url=DEFAULT_BAS
     cmd = 'network export'  # a good start
 
     # filename must be supplied
-    if not filename: filename = get_network_name(network)
+    if not filename: filename = get_network_name(network, base_url=base_url)
 
     # optional args
     if network is not None: cmd += ' network="SUID:' + str(get_network_suid(network, base_url=base_url)) + '"'

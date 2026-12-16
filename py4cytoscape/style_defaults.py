@@ -1617,7 +1617,7 @@ def get_edge_selection_color_default(style_name=None, base_url=DEFAULT_BASE_URL)
         >>> get_edge_selection_color_default()
         ''
     """
-    if style_dependencies.get_style_dependencies(style_name=style_name)['arrowColorMatchesEdge']:
+    if style_dependencies.get_style_dependencies(style_name=style_name, base_url=base_url)['arrowColorMatchesEdge']:
         return get_visual_property_default('EDGE_SELECTED_PAINT', style_name=style_name, base_url=base_url)
     else:
         return get_visual_property_default('EDGE_STROKE_SELECTED_PAINT', style_name=style_name, base_url=base_url)

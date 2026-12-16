@@ -430,9 +430,11 @@ def _check_selected(hide, network, base_url):
         res = style_bypasses.unhide_all(network=network, base_url=base_url)
         # TODO: Ignore return result res??
         if sel_nodes is not None and len(sel_nodes) != 0:
-            res= style_bypasses.hide_nodes(network_selection.invert_node_selection(network=network, base_url=base_url)['nodes'])
+            res= style_bypasses.hide_nodes(network_selection.invert_node_selection(network=network, base_url=base_url)['nodes'],
+                                           network=network, base_url=base_url)
         if sel_edges is not None and len(sel_edges) != 0:
-            res = style_bypasses.hide_edges(network_selection.invert_edge_selection(network=network, base_url=base_url)['edges'])
+            res = style_bypasses.hide_edges(network_selection.invert_edge_selection(network=network, base_url=base_url)['edges'],
+                                            network=network, base_url=base_url)
 
     return {'nodes': sel_nodes, 'edges': sel_edges}
 

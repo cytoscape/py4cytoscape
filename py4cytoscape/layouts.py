@@ -185,8 +185,8 @@ def layout_copycat(source_network, target_network, source_column='name', target_
         >>> layout_copycat('galFiltered.sif', galFiltered.sif_1, source_column='shared name', target_column='shared name')
         {'mappedNodeCount': 330, 'unmappedNodeCount': 0}
     """
-    source_network = networks.get_network_name(source_network)
-    target_network = networks.get_network_name(target_network)
+    source_network = networks.get_network_name(source_network, base_url=base_url)
+    target_network = networks.get_network_name(target_network, base_url=base_url)
     res = commands.commands_post(
         f'layout copycat sourceNetwork="{source_network}" targetNetwork="{target_network}" sourceColumn="{source_column}" targetColumn="{target_column}" gridUnmapped="{grid_unmapped}" selectUnmapped="{select_unmapped}"',
         base_url=base_url)
@@ -369,7 +369,7 @@ def set_layout_properties(layout_name, properties_dict, base_url=DEFAULT_BASE_UR
         >>> set_layout_properties('force-directed', {'defaultSpringLength': 50, 'defaultSpringCoefficient': 6E-01})
         ''
     """
-    all_possible_properties = get_layout_property_names(layout_name)
+    all_possible_properties = get_layout_property_names(layout_name, base_url=base_url)
 
     res = ''
     for prop, value in properties_dict.items():
