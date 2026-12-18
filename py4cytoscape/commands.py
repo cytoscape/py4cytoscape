@@ -610,7 +610,7 @@ def _command_2_get_query(cmd_string, base_url=DEFAULT_BASE_URL):
     # Wipe out parameters so we can focus just on the Cytoscape command
     # For example, 'network get attribute network="test" namespace="default" columnList="SUID"'
     # becomes 'network get attributeXXXXXXnetwork="test"XXXXXXnamespace="default"XXXXXXcolumnList="SUID"'
-    cmd_mark_params = re.sub(r' ([A-Za-z0-9_-]*=)', 'XXXXXX\\1', cmd_string)
+    cmd_mark_params = re.sub(r' ([A-Za-z0-9_-]+=)', 'XXXXXX\\1', cmd_string)
 
     # Separate Cytoscape command and parameters. Using the above:
     # 'network get attribute', 'network="test"', 'namespace="default"', 'columnList="SUID"'
@@ -642,7 +642,7 @@ def _command_2_post_query_url(cmd, base_url=DEFAULT_BASE_URL):
     # Wipe out parameters so we can focus just on the Cytoscape command
     # For example, 'network get attribute network="test" namespace="default" columnList="SUID"'
     # becomes 'network get attributeXXXXXXnetwork="test"XXXXXXnamespace="default"XXXXXXcolumnList="SUID"'
-    cmd_mark_params = re.sub(r' ([A-Za-z0-9_-]*=)', 'XXXXXX\\1', cmd)
+    cmd_mark_params = re.sub(r' ([A-Za-z0-9_-]+=)', 'XXXXXX\\1', cmd)
 
     # Separate Cytoscape command and parameters. Using the above:
     # 'network get attribute', 'network="test"', 'namespace="default"', 'columnList="SUID"'
@@ -661,7 +661,7 @@ def _command_2_post_query_body(cmd):
     # Set markers 'XXXXXX" on each parameter so we can see where they are.
     # For example, 'network get attribute network="test" namespace="default" columnList="SUID"'
     # becomes 'network get attributeXXXXXXnetwork="test"XXXXXXnetwork="default"XXXXXXcolumnList="SUID"'
-    cmd_mark_params = re.sub(r' ([A-Za-z0-9_-]*=)', 'XXXXXX\\1', cmd)
+    cmd_mark_params = re.sub(r' ([A-Za-z0-9_-]+=)', 'XXXXXX\\1', cmd)
     split_cmd = cmd_mark_params.split("XXXXXX")
 
     # Extract just the parameters ... if there are none, invent one

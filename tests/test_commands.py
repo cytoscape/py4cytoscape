@@ -355,6 +355,18 @@ class CommandsTests(unittest.TestCase):
                   'http://127.0.0.1:1234/v1/commands/layout/force-directed',
                   {'defaultNodeMass': '1', 'file': 'C:\\file name'})
 
+    @print_entry_exit
+    def test_command_2_get_query_value_with_space_before_equals(self):
+        # A blank followed by '=' inside a value (e.g. a file named 'hello =there.cx') is not a parameter name
+        url, args = commands._command_2_get_query('network load file file="C:\data\hello =there.cx"')
+        self.assertEqual(url, 'http://127.0.0.1:1234/v1/commands/network/load%20file')
+        self.assertDictEqual(args, {'file': 'C:\data\hello =there.cx'})
+
+    @print_entry_exit
+    def test_command_2_post_query_body_value_with_space_before_equals(self):
+        body = commands._command_2_post_query_body('network load file file="C:\data\hello =there.cx" first=1')
+        self.assertDictEqual(body, {'file': 'C:\data\hello =there.cx', 'first': '1'})
+
     def _check_cy_result(self, actual_res, expected_res, allow_subset=False):
         if type(expected_res) is dict:
             self.assertDictEqual(actual_res, expected_res)
