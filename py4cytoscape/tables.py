@@ -129,6 +129,8 @@ def get_table_columns(table='node', columns=None, namespace='default', network=N
 
     Note:
         For requested columns not present in the table, the column is not returned, but a warning is shown.
+        The same happens for a column whose values Cytoscape can't match up with the table's rows. In both cases,
+        the remaining columns are still returned.
     """
     suid = networks.get_network_suid(network, base_url=base_url)
 
@@ -153,8 +155,7 @@ def get_table_columns(table='node', columns=None, namespace='default', network=N
     for col in col_list:
         if not col in table_col_list:
             narrate(f'Column "{col}" not found in "{table}" table')
-            # TODO: Is this really the behavior we want?
-            break
+            continue
 
         # fetch all values for the column
         res_col = commands.cyrest_get(f'networks/{suid}/tables/{namespace}{table}/columns/{col}', base_url=base_url)
@@ -181,7 +182,7 @@ def get_table_columns(table='node', columns=None, namespace='default', network=N
 
         if len(suid_list) != len(cvv):
             narrate('Column "%s" has only %d elements, but should have %d' % (col, len(cvv), len(suid_list)))
-            break  # TODO: Is this the right response?
+            continue
 
         # Assign entire column, assuming values are ordered consistently by Cytoscape
         df[col] = cvv
