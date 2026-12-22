@@ -22,6 +22,7 @@ import numpy as np
 """
 
 import unittest
+from unittest.mock import patch
 import pandas as df
 from requests import HTTPError
 
@@ -95,6 +96,11 @@ class TablesTests(unittest.TestCase):
         self.assertSetEqual(set(df.columns), {'Stress'})
         self.assertEqual(len(df.index), get_node_count())
         self.assertTrue(True in list(df['Stress'].notnull()))
+
+        # Verify that a bogus column name doesn't stop the columns after it from being returned
+        df = get_table_columns(columns='bogus, Stress')
+        self.assertSetEqual(set(df.columns), {'Stress'})
+        self.assertEqual(len(df.index), get_node_count())
 
         # Verify that an empty column list returns all columns for edges, too
         df = get_table_columns(table='edge')
@@ -412,6 +418,37 @@ class TablesTests(unittest.TestCase):
                           namespace='bogus')
         self.assertRaises(CyError, rename_table_column, 'AverageShortestPathLength', 'xAveragex',
                           table='bogus')
+
+
+class TablesNoCytoscapeTests(unittest.TestCase):
+    """ Tests that fake the CyREST replies, so they don't need a running Cytoscape.
+    """
+
+    @print_entry_exit
+    def test_get_table_columns_irregular_column(self):
+        # CyREST can return fewer values for a column than there are rows (e.g., a list column with empty entries).
+        # That column should be skipped, but the columns after it should still be returned.
+        columns = {'SUID': ('Long', [1, 2, 3]),
+                   'name': ('String', ['A', 'B', 'C']),
+                   'irregular': ('List', [['x'], ['y']]),
+                   'score': ('Double', [0.1, 0.2, 0.3])}
+        prefix = 'networks/99/tables/defaultnode/columns'
+
+        def fake_cyrest_get(operation, *args, **kwargs):
+            if operation == prefix:
+                return [{'name': name, 'type': col_type} for name, (col_type, values) in columns.items()]
+            name = operation[len(prefix) + 1:]
+            return {'name': name, 'values': columns[name][1]}
+
+        with patch.object(commands, 'cyrest_get', side_effect=fake_cyrest_get), \
+             patch.object(networks, 'get_network_suid', return_value=99):
+            df = get_table_columns()
+            self.assertListEqual(list(df.columns), ['SUID', 'name', 'score'])
+            self.assertListEqual(list(df['score']), [0.1, 0.2, 0.3])
+
+            df = get_table_columns(columns=['irregular', 'name'])
+            self.assertListEqual(list(df.columns), ['name'])
+            self.assertListEqual(list(df.index), [1, 2, 3])
 
 
 if __name__ == '__main__':
