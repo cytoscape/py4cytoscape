@@ -22,7 +22,11 @@
 
 import unittest
 
+from unittest.mock import patch
+
 from test_utils import *
+
+from py4cytoscape import network_selection, networks
 
 
 class NetworkSelectionTests(unittest.TestCase):
@@ -698,6 +702,49 @@ class NetworkSelectionTests(unittest.TestCase):
         self.assertSetEqual(set(get_all_edges()), set(original_edges))
 
         self.assertRaises(CyError, delete_self_loops, network='bogus')
+
+
+class ConnectingEdgeNameTests(unittest.TestCase):
+    """Check how edges are matched to the selected nodes. These tests don't need Cytoscape."""
+
+    def _connecting_edges(self, selected_nodes, all_edges):
+        # Return the edges that the function asks Cytoscape to select, or None if it doesn't ask
+        with patch.object(networks, 'get_network_suid', return_value=99), \
+             patch.object(networks, 'get_all_edges', return_value=all_edges), \
+             patch.object(network_selection, 'get_selected_nodes', return_value=selected_nodes), \
+             patch.object(network_selection, 'clear_selection') as self.clear_selection, \
+             patch.object(network_selection, 'select_edges') as select:
+            select_edges_connecting_selected_nodes()
+        return sorted(select.call_args.args[0]) if select.called else None
+
+    @print_entry_exit
+    def test_node_names_match_completely(self):
+        all_edges = ['CD4 (pp) LCK', 'LCK (pp) CD4', 'CD4 (pp) CD4', 'CD44 (pp) LCK', 'CD4 (pp) FLCK', 'LCK (pp) CD44']
+        self.assertEqual(self._connecting_edges(['CD4', 'LCK'], all_edges),
+                         ['CD4 (pp) CD4', 'CD4 (pp) LCK', 'LCK (pp) CD4'])
+        self.assertIsNone(self._connecting_edges(['CD4', 'LCK'], ['CD44 (pp) LCK', 'CD4 (pp) FLCK']))
+
+    @print_entry_exit
+    def test_previous_edge_selection_is_cleared_without_a_match(self):
+        self.assertIsNone(self._connecting_edges(['CD4', 'LCK'], ['CD44 (pp) LCK']))
+        self.clear_selection.assert_called_once()
+        self.assertEqual(self.clear_selection.call_args.kwargs['type'], 'edges')
+
+    @print_entry_exit
+    def test_node_names_with_special_characters(self):
+        for name in ['Ca(2+)', 'HLA-DRB1*15', '(+)-catechin', 'p53 (human)', 'p53 (human) mutant', 'a.b', '[x]']:
+            with self.subTest(name=name):
+                edges = [f'CALM1 (binds) {name}', f'{name} (binds) CALM1']
+                self.assertEqual(self._connecting_edges([name, 'CALM1'], edges), sorted(edges))
+        self.assertIsNone(self._connecting_edges(['a.b', 'CALM1'], ['axb (binds) CALM1']))
+
+    @print_entry_exit
+    def test_edges_with_other_names(self):
+        self.assertEqual(self._connecting_edges(['A', 'B'], ['A|B', 'A|C']), ['A|B'])
+
+    @print_entry_exit
+    def test_network_without_edges(self):
+        self.assertIsNone(self._connecting_edges(['A', 'B'], None))
 
 
 if __name__ == '__main__':

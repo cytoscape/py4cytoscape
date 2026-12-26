@@ -713,20 +713,36 @@ def select_edges_connecting_selected_nodes(network=None, base_url=DEFAULT_BASE_U
     if not selected_nodes: return None
 
     all_edges = networks.get_all_edges(net_suid, base_url=base_url)
+    if not all_edges: return None
 
-    selected_sources = set()
-    selected_targets = set()
-    for n in selected_nodes:
-        selected_sources |= set(filter(re.compile('^' + n).search, all_edges))
-        selected_targets |= set(filter(re.compile(n + '$').search, all_edges))
+    connects_selected_nodes = _build_edge_matcher(selected_nodes)
+    selected_edges = list({edge for edge in all_edges if connects_selected_nodes(edge)})
 
-    selected_edges = list(selected_sources.intersection(selected_targets))
-
-    if len(selected_edges) == 0: return None
+    if len(selected_edges) == 0:
+        clear_selection(type='edges', network=net_suid, base_url=base_url)
+        return None
     res = select_edges(selected_edges, by_col='name', preserve_current_selection=False, network=net_suid,
                        base_url=base_url)
     return res
-    # TODO: isn't the pattern match a bit cheesy ... shouldn't it be ^+n+' ('    and    ') '+n+$ ???
+
+
+def _build_edge_matcher(node_names):
+    # Return a function that decides whether an edge name (e.g., "xxx (pp) yyy") connects two of the nodes. Node names
+    # must match completely, so that CD4 doesn't match CD44, and can contain anything, including " (" and ") ".
+    names = set(node_names)
+    names_tuple = tuple(names)
+
+    def is_match(edge):
+        sources = list(re.finditer(r' \(', edge))
+        targets = list(re.finditer(r'\) ', edge))
+        if not any(src.end() <= trg.start() for src in sources for trg in targets):
+            # The edge was named some other way, so the best guess is how the name starts and ends
+            return edge.startswith(names_tuple) and edge.endswith(names_tuple)
+
+        return any(src.end() <= trg.start() and edge[:src.start()] in names and edge[trg.end():] in names
+                   for src in sources for trg in targets)
+
+    return is_match
 
 
 @cy_log
