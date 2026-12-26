@@ -712,6 +712,7 @@ class ConnectingEdgeNameTests(unittest.TestCase):
         with patch.object(networks, 'get_network_suid', return_value=99), \
              patch.object(networks, 'get_all_edges', return_value=all_edges), \
              patch.object(network_selection, 'get_selected_nodes', return_value=selected_nodes), \
+             patch.object(network_selection, 'clear_selection') as self.clear_selection, \
              patch.object(network_selection, 'select_edges') as select:
             select_edges_connecting_selected_nodes()
         return sorted(select.call_args.args[0]) if select.called else None
@@ -722,6 +723,12 @@ class ConnectingEdgeNameTests(unittest.TestCase):
         self.assertEqual(self._connecting_edges(['CD4', 'LCK'], all_edges),
                          ['CD4 (pp) CD4', 'CD4 (pp) LCK', 'LCK (pp) CD4'])
         self.assertIsNone(self._connecting_edges(['CD4', 'LCK'], ['CD44 (pp) LCK', 'CD4 (pp) FLCK']))
+
+    @print_entry_exit
+    def test_previous_edge_selection_is_cleared_without_a_match(self):
+        self.assertIsNone(self._connecting_edges(['CD4', 'LCK'], ['CD44 (pp) LCK']))
+        self.clear_selection.assert_called_once()
+        self.assertEqual(self.clear_selection.call_args.kwargs['type'], 'edges')
 
     @print_entry_exit
     def test_node_names_with_special_characters(self):

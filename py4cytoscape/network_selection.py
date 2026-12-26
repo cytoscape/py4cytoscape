@@ -718,7 +718,9 @@ def select_edges_connecting_selected_nodes(network=None, base_url=DEFAULT_BASE_U
     connects_selected_nodes = _build_edge_matcher(selected_nodes)
     selected_edges = list({edge for edge in all_edges if connects_selected_nodes(edge)})
 
-    if len(selected_edges) == 0: return None
+    if len(selected_edges) == 0:
+        clear_selection(type='edges', network=net_suid, base_url=base_url)
+        return None
     res = select_edges(selected_edges, by_col='name', preserve_current_selection=False, network=net_suid,
                        base_url=base_url)
     return res
