@@ -22,6 +22,7 @@ import numpy as np
 """
 
 import unittest
+from unittest.mock import patch
 import pandas as df
 from requests import HTTPError
 
@@ -359,6 +360,24 @@ class TablesTests(unittest.TestCase):
         self.assertRaises(CyError, load_table_data, data, network='bogus')
 
     
+    @print_entry_exit
+    def test_load_table_data_keeps_input(self):
+        cytoscape_names = df.DataFrame({'name': ['YDL194W', 'YDR277C']}, index=[1, 2])
+        data = df.DataFrame({'newcol': [10, 20]}, index=['YDL194W', 'YDR277C'])
+        original = data.copy()
+
+        with patch('py4cytoscape.networks.get_network_suid', return_value=99), \
+             patch('py4cytoscape.tables.get_table_columns', return_value=cytoscape_names), \
+             patch('py4cytoscape.tables.get_table_column_names', return_value=['SUID', 'name']), \
+             patch('py4cytoscape.commands.cyrest_post'), \
+             patch('py4cytoscape.commands.cyrest_put') as cyrest_put:
+            res = load_table_data(data)
+
+        self.assertEqual(res, 'Success: Data loaded in defaultnode table')
+        self.assertEqual(cyrest_put.call_args.kwargs['body']['data'],
+                         [{'newcol': 10, 'row.names': 'YDL194W'}, {'newcol': 20, 'row.names': 'YDR277C'}])
+        df.testing.assert_frame_equal(data, original)
+
     @print_entry_exit
     def test_map_table_column(self):
         # Initialization

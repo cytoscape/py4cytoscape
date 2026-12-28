@@ -452,7 +452,7 @@ def load_table_data(data, data_key_column='row.names', table='node', table_key_c
         raise CyError('Failed to load data. Please check table_key_column.')
 
     if data_key_column == 'row.names':
-        data['row.names'] = data.index
+        data = data.assign(**{'row.names': data.index})
 
     if not data_key_column in data.columns:
         raise CyError('Failed to load data. Please check data_key_column.')
