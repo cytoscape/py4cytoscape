@@ -317,6 +317,29 @@ class Py4cytoscapeUtilsTests(unittest.TestCase):
         self.assertRaises(CyError, verify_hex_colors, ['red', '#00FF', '#FF00FF'])
         self.assertRaises(CyError, verify_hex_colors, ['red', None, '#FF00FF'])
 
+    @print_entry_exit
+    def test_verify_non_negative(self):
+        # A thickness of 0, which is the documented way to ask for no border, must be accepted
+        self.assertIsNone(verify_non_negative(0))
+        self.assertIsNone(verify_non_negative(0.0))
+        self.assertIsNone(verify_non_negative(5))
+        self.assertRaises(CyError, verify_non_negative, -1)
+        self.assertRaises(CyError, verify_non_negative, -0.5)
+        self.assertRaises(CyError, verify_non_negative, 'garbage')
+
+        # verify_positive keeps rejecting 0
+        self.assertIsNone(verify_positive(5))
+        self.assertRaises(CyError, verify_positive, 0)
+        self.assertRaises(CyError, verify_positive, -1)
+
+    @print_entry_exit
+    def test_border_thickness_of_zero(self):
+        from py4cytoscape.annotations import _get_border_cmd_string
+        self.assertEqual(_get_border_cmd_string(0, None, None), ' borderThickness="0"')
+        self.assertEqual(_get_border_cmd_string(2, None, None), ' borderThickness="2"')
+        self.assertEqual(_get_border_cmd_string(None, None, None), '')
+        self.assertRaises(CyError, _get_border_cmd_string, -1, None, None)
+
     # This code isn't necessary for this package, but can be re-included if it's necessary to parse out
     # a file: URL
     # @print_entry_exit

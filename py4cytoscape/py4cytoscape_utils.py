@@ -293,7 +293,7 @@ def verify_non_negative(number):
     """
     if not (isinstance(number, float) or isinstance(number, int)):
         raise CyError(f'Value must be a non-negative number.', caller=sys._getframe(1).f_code.co_name)
-    if number <= 0:
+    if number < 0:
         raise CyError(f'{number} is invalid. Number must be greater than or equal to 0',
                       caller=sys._getframe(1).f_code.co_name)
 
