@@ -243,8 +243,10 @@ def get_table_value(table, row_name, column, namespace='default', network=None, 
     # get row/column value
     res = commands.cyrest_get(f'networks/{suid}/tables/{namespace}{table}/rows/{row_key}/{column}', base_url=base_url,
                               require_json=False)
-    if not res: return None
-    # TODO: This "not res" can't happen for numbers because CyREST returns HTTPError if a value doesn't exist ... is this what we want?
+    # CyREST sends the cell as JSON, so a Double, Long, Integer or Boolean cell
+    # arrives as a Python number or bool. Testing it for truth reported a cell
+    # holding 0, 0.0 or False as an absent value.
+    if res is None or res == '': return None
     # TODO: For strings, a '' is returned ... do we want to return None for this?
 
     if table_col_type == 'Double':
